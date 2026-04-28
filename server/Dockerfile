@@ -12,7 +12,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY server.py .
 
 # 暴露服务端口
-EXPOSE 5000
+EXPOSE 5678
 
 # 启动命令
 CMD ["python", "server.py"]

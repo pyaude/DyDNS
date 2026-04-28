@@ -1,0 +1,61 @@
+name: Deploy Server via Docker
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'server/**'
+      - 'docker-compose.yml'
+      - '.github/workflows/deploy.yml'
+  workflow_dispatch: # 允许手动触发
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Copy files to remote server via SCP
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          port: ${{ secrets.SSH_PORT }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source: "server/,docker-compose.yml"
+          # 默认部署到云服务器的 /opt/dydns 目录下
+          target: "/opt/dydns"
+          
+      - name: Execute deployment script via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        env:
+          AK_ID: ${{ secrets.ALIBABA_CLOUD_ACCESS_KEY_ID }}
+          AK_SECRET: ${{ secrets.ALIBABA_CLOUD_ACCESS_KEY_SECRET }}
+          DOMAIN: ${{ secrets.DOMAIN_NAME }}
+          RR: ${{ secrets.RR }}
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          port: ${{ secrets.SSH_PORT }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          envs: AK_ID,AK_SECRET,DOMAIN,RR
+          script: |
+            cd /opt/dydns
+            
+            # 自动生成 .env 文件，实现 100% 零手动配置
+            cat <<EOF > server/.env
+            ALIBABA_CLOUD_ACCESS_KEY_ID=$AK_ID
+            ALIBABA_CLOUD_ACCESS_KEY_SECRET=$AK_SECRET
+            DOMAIN_NAME=$DOMAIN
+            RR=$RR
+            PORT=5678
+            EOF
+            
+            # 重新构建镜像并在后台启动容器
+            docker-compose up -d --build
+            
+            # 清理旧的悬空镜像释放空间
+            docker image prune -f

@@ -10,7 +10,7 @@ services:
     restart: always
     ports:
       # 格式为 "宿主机端口:容器端口"
-      - "5000:5000"
+      - "5678:5678"
     # 直接加载 server 目录下的 .env 文件作为环境变量
     env_file:
       - ./server/.env

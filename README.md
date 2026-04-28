@@ -35,9 +35,28 @@
 cd ..
 docker-compose up -d
 ```
-*服务将在后台自动构建镜像并运行，默认映射宿主机的 `5000` 端口。如需查看运行日志可使用 `docker-compose logs -f`。*
+*服务将在后台自动构建镜像并运行，默认映射宿主机的 `5678` 端口。如需查看运行日志可使用 `docker-compose logs -f`。*
 
-#### 方式 B：传统 Python 环境部署
+#### 方式 B：GitHub Actions 自动持续部署（全自动）
+如果您将代码托管在 GitHub，本项目已内置了基于 SSH 的全自动部署流水线。每次向 `main` 分支推送代码时，GitHub 都会自动拷贝代码、配置环境变量，并用 Docker 无感拉起服务，**彻底免去手动登录服务器的烦恼**。
+
+**🚨 安全前置要求（非常重要）**：
+千万不要使用阿里云的主账号！请务必去阿里云控制台新建一个 **RAM 子用户**，并且**仅授予 `AliyunDNSFullAccess` 权限**，以此将密钥万一泄露后的风险降到最低。
+
+**配置方法**：
+请前往您的 GitHub 仓库 `Settings` -> `Secrets and variables` -> `Actions`，添加以下 8 个必备的 Repository secrets：
+- `SSH_HOST`: 您的云服务器公网 IP
+- `SSH_PORT`: 您的 SSH 端口号（通常为 22）
+- `SSH_USER`: 您的 SSH 登录用户名（如 root）
+- `SSH_PRIVATE_KEY`: 对应服务器用户的 SSH 私钥（用于免密登录，如 `~/.ssh/id_rsa` 的内容）
+- `ALIBABA_CLOUD_ACCESS_KEY_ID`: 阿里云 RAM 用户的 AccessKey ID
+- `ALIBABA_CLOUD_ACCESS_KEY_SECRET`: 阿里云 RAM 用户的 AccessKey Secret
+- `DOMAIN_NAME`: 需要解析的主域名（如 `example.com`）
+- `RR`: 需要解析的主机记录(二级域名)（如 `ddns`）
+
+配置完成后，此后的每一次代码提交都将自动在线上生效！
+
+#### 方式 C：传统 Python 环境部署
 1. **安装依赖**：在 `server` 目录中安装所需依赖包。
    ```bash
    pip install -r requirements.txt
@@ -47,7 +66,7 @@ docker-compose up -d
    ```bash
    python server.py
    ```
-   *服务默认会在 `5000` 端口监听请求。注意需要在云服务器的安全组（防火墙）中放行对应端口。*
+   *服务默认会在 `5678` 端口监听请求。注意需要在云服务器的安全组（防火墙）中放行对应端口。*
 
 ### 2. 家庭宽带端（Client）配置
 客户端脚本极其轻量，仅需 `curl` 即可，无需保存密钥。
