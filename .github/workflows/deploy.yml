@@ -36,12 +36,13 @@ jobs:
           AK_SECRET: ${{ secrets.ALIBABA_CLOUD_ACCESS_KEY_SECRET }}
           DOMAIN: ${{ secrets.DOMAIN_NAME }}
           RR: ${{ secrets.RR }}
+          TOKEN: ${{ secrets.DDNS_TOKEN }}
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           port: ${{ secrets.SSH_PORT }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
-          envs: AK_ID,AK_SECRET,DOMAIN,RR
+          envs: AK_ID,AK_SECRET,DOMAIN,RR,TOKEN
           script: |
             set -e
             cd /opt/dydns
@@ -53,6 +54,7 @@ jobs:
             DOMAIN_NAME=$DOMAIN
             RR=$RR
             PORT=5678
+            DDNS_TOKEN=$TOKEN
             EOF
             
             # 重新构建镜像并在后台启动容器

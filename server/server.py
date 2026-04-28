@@ -65,6 +65,13 @@ def update_ddns():
     global last_client_ip, last_update_time
     import datetime
     try:
+        # 安全校验：验证 Token
+        ddns_token = os.environ.get('DDNS_TOKEN')
+        if ddns_token:
+            client_token = request.args.get('token')
+            if not client_token or client_token != ddns_token:
+                return jsonify({"status": "error", "message": "未授权的访问 (Invalid Token)"}), 403
+
         # 获取客户端公网 IP
         # 优先读取 X-Forwarded-For，防止在反向代理后方获取不到真实 IP
         client_ip = request.headers.get('X-Forwarded-For', request.remote_addr)
