@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  dydns-server:
+    build: 
+      context: ./server
+      dockerfile: Dockerfile
+    image: dydns-server:latest
+    container_name: dydns-server
+    restart: always
+    ports:
+      # 格式为 "宿主机端口:容器端口"
+      - "5000:5000"
+    # 直接加载 server 目录下的 .env 文件作为环境变量
+    env_file:
+      - ./server/.env
