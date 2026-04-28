@@ -43,6 +43,7 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           envs: AK_ID,AK_SECRET,DOMAIN,RR
           script: |
+            set -e
             cd /opt/dydns
             
             # 自动生成 .env 文件，实现 100% 零手动配置
