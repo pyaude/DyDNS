@@ -1,0 +1,15 @@
+[Unit]
+Description=DyDNS Client Service
+After=network.target
+
+[Service]
+Type=simple
+# 请将下方的路径替换为您实际的 client.sh 绝对路径
+ExecStart=/bin/bash /root/DyDNS/client/client.sh
+# 进程退出后自动重启
+Restart=always
+# 重启前的等待时间（秒）
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

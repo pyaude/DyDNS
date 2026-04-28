@@ -1,0 +1,4 @@
+flask==3.0.3
+alibabacloud_alidns20150109==3.2.0
+alibabacloud_tea_openapi==0.3.9
+python-dotenv==1.0.1
