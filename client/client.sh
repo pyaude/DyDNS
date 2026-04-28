@@ -10,7 +10,7 @@
 # 4. 在后台保持运行该脚本: nohup ./client.sh > /var/log/dydns.log 2>&1 &
 # ==============================================================================
 
-SERVER_URL="http://YOUR_SERVER_IP:5678/update"
+SERVER_URL="http://ddns.aifuns.fun/update"
 INTERVAL=300
 
 while true; do

@@ -10,7 +10,7 @@ REM 2. 将 INTERVAL 替换为你想要的更新间隔（秒），默认 300 秒�
 REM 3. 双击运行本脚本，并保持黑色命令行窗口不要关闭即可。
 REM ==============================================================================
 
-set "SERVER_URL=http://YOUR_SERVER_IP:5678/update"
+set "SERVER_URL=http://ddns.aifuns.fun/update"
 set "INTERVAL=300"
 
 :LOOP

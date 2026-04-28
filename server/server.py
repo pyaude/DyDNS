@@ -24,8 +24,45 @@ def create_client(access_key_id: str, access_key_secret: str) -> Alidns20150109C
     config.endpoint = f'alidns.cn-hangzhou.aliyuncs.com'
     return Alidns20150109Client(config)
 
+last_client_ip = "尚未获取"
+last_update_time = "尚未更新"
+
+@app.route('/', methods=['GET'])
+def index():
+    from flask import render_template_string
+    html_content = """
+    <!DOCTYPE html>
+    <html lang="zh-CN">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>DyDNS 状态面板</title>
+        <style>
+            body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+            .container { background: white; padding: 40px; border-radius: 12px; box-shadow: 0 10px 15px rgba(0,0,0,0.05); text-align: center; }
+            h1 { color: #2c3e50; margin-top: 0; }
+            .ip { font-size: 40px; color: #3498db; font-weight: bold; margin: 20px 0; letter-spacing: 2px; }
+            .time { color: #7f8c8d; font-size: 14px; }
+            .footer { margin-top: 30px; font-size: 12px; color: #bdc3c7; }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>DyDNS 状态面板</h1>
+            <p style="color: #34495e;">当前家庭宽带 (Client) 公网 IP：</p>
+            <div class="ip">{{ ip }}</div>
+            <div class="time">最后通讯时间：{{ time }}</div>
+            <div class="footer">Powered by DyDNS</div>
+        </div>
+    </body>
+    </html>
+    """
+    return render_template_string(html_content, ip=last_client_ip, time=last_update_time)
+
 @app.route('/update', methods=['GET', 'POST'])
 def update_ddns():
+    global last_client_ip, last_update_time
+    import datetime
     try:
         # 获取客户端公网 IP
         # 优先读取 X-Forwarded-For，防止在反向代理后方获取不到真实 IP
@@ -35,6 +72,9 @@ def update_ddns():
             
         if not client_ip:
             return jsonify({"status": "error", "message": "无法获取客户端 IP"}), 400
+            
+        last_client_ip = client_ip
+        last_update_time = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
 
         # 获取环境变量
         access_key_id = os.environ.get('ALIBABA_CLOUD_ACCESS_KEY_ID')
